@@ -280,10 +280,11 @@ def test_shipped_recipes_validate_against_the_schema():
         assert not errors, (p.name, errors[0].message)
 
 
-def test_recipe_schema_is_1_0_1_and_1_0_0_is_archived():
+def test_recipe_schema_is_1_0_2_and_earlier_versions_are_archived():
     stable = json.loads((ROOT / "schemas/stable/recipe.survey.schema.json").read_text(encoding="utf-8"))
-    assert stable["version"] == "1.0.1"
-    assert stable["$id"].endswith("/v1.0.1")
+    assert stable["version"] == "1.0.2"
+    assert stable["$id"].endswith("/v1.0.2")
+    assert (ROOT / "schemas/archive/recipe.survey/1.0.1.schema.json").exists()
     archived = ROOT / "schemas/archive/recipe.survey/1.0.0.schema.json"
     assert hashlib.sha256(archived.read_bytes()).hexdigest() == SCHEMA_SHA256
 

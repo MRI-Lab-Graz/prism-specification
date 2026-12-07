@@ -134,8 +134,8 @@ def test_help_and_other_option_types(key, value):
 
 
 def test_version_and_archive():
-    assert SCHEMA["version"] == "2.1.7"
-    assert SCHEMA["$id"].endswith("/v2.1.7")
+    assert SCHEMA["version"] == "2.1.8"
+    assert SCHEMA["$id"].endswith("/v2.1.8")
     archived = json.loads((ROOT / "schemas/archive/survey/1.1.1.schema.json").read_text())
     assert archived["version"] == "1.1.1"
 
@@ -234,7 +234,7 @@ def test_a_template_without_recall_period_still_validates():
 
 def test_the_previous_survey_schema_is_archived_unchanged_and_the_version_is_bumped():
     stable = json.loads((ROOT / "schemas/stable/survey.schema.json").read_text())
-    assert stable["version"] == "2.1.7" and stable["$id"].endswith("/v2.1.7")
+    assert stable["version"] == "2.1.8" and stable["$id"].endswith("/v2.1.8")
     old = json.loads((ROOT / "schemas/archive/survey/2.0.0.schema.json").read_text())
     assert old["version"] == "2.0.0"
 
@@ -320,3 +320,13 @@ def test_a_normal_template_may_carry_a_fingerprint():
     doc = copy.deepcopy(BASE)
     doc["Q01"]["Fingerprint"] = {"en": HASH}
     assert valid(doc)
+
+
+def test_an_item_may_carry_the_question_it_belongs_to():
+    doc = copy.deepcopy(BASE)
+    item = next(k for k, v in doc.items() if isinstance(v, dict) and "Description" in v and k not in ("Study", "Technical", "Metadata"))
+    for value in ("Before age 18?", {"en": "Before age 18?", "de": "Vor dem 18. Lebensjahr?"}):
+        doc[item]["QuestionText"] = value
+        assert not list(V.iter_errors(doc)), value
+    doc[item]["QuestionText"] = 5
+    assert list(V.iter_errors(doc))

@@ -13,6 +13,11 @@ FITNESS_COLUMNS = {  # official/library/biometrics/biometrics-fitness.json in PR
     "vo2_max_estimated": "vo2max-estimated", "bmi": "bmi",
 }
 
+SIDED_TERMS = {  # Y-Balance Test and the leg length its composite score needs: general, left and right
+    f"{measure}{side}"
+    for measure in ("leg-length", *(f"y-balance-{d}" for d in ("anterior", "posteromedial", "posterolateral", "composite")))
+    for side in ("", ".left", ".right")
+}
 
 def _terms():
     return {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in TERMS.glob("*.json")}
@@ -24,7 +29,7 @@ def test_every_fitness_column_names_its_term():
         assert terms[stem]["TermID"] == f"prism:{stem}"
         assert column == stem or column in terms[stem].get("Aliases", []), column
     # height and weight are participant columns, but body measurements like bmi: participants reaches them by termsFrom
-    assert set(terms) == set(FITNESS_COLUMNS.values()) | {"grip-strength", "height", "weight"}
+    assert set(terms) == set(FITNESS_COLUMNS.values()) | {"grip-strength", "height", "weight"} | SIDED_TERMS
 
 
 def test_biometrics_declares_terms_and_its_columns_may_name_one():

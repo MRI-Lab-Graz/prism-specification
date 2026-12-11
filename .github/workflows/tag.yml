@@ -1,0 +1,44 @@
+name: Tag release
+
+# PRISM Studio downloads the newest vX.Y.Z tag by itself, so merging a change to the data is releasing it.
+on:
+  push:
+    branches: [main]
+    paths: ["schemas/**", "terms/**", "mappings/**", "compatibility.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Next patch tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        with:
+          python-version: "3.10"
+      # A tag reaches every user, so it never goes ahead of the checks.
+      - run: python -m pip install pytest pyyaml jsonschema
+      - run: python -m pytest -q
+      - run: python scripts/check_terms.py --all
+      - run: python scripts/check_modalities.py
+      - run: python scripts/check_library.py
+      - run: python scripts/check_mappings.py
+      - name: Tag and push
+        run: |
+          if git tag --points-at HEAD | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "HEAD is already a release"; exit 0
+          fi
+          last=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          next="${last%.*}.$(( ${last##*.} + 1 ))"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$next" -m "$next"
+          git push origin "$next"

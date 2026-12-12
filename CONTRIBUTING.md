@@ -71,6 +71,19 @@ in the list, or an extra optional field. A proposal can carry a **patch** for th
 * Check a patch yourself with `python scripts/term_proposal.py check --file proposal.json --terms
   terms/biosample --schema schemas/stable/biosample.schema.json --out bundle`.
 
+## Released terms only grow
+
+Once a term is in `terms/`, existing projects depend on it: a column with a `Term` inherits `Units`, `DataType`,
+`MinValue`, `MaxValue`, `WarnMinValue`, `WarnMaxValue` and `Levels` from it, so a change there can change a
+validation result nobody touched. CI (`scripts/check_terms_frozen.py`) therefore rejects, for a released term:
+
+* deleting its file or changing its `TermID`;
+* changing any of those seven fields.
+
+Allowed: new terms, and changes to `Label`, `Description`, `Aliases`, links and `AlternativeUnits`. A term whose
+definition is wrong is deprecated (`Status: deprecated`, `ReplacedBy`) and a new term is added; projects on the old
+term get one warning and keep validating. Merging a change to `terms/` is releasing it (a patch tag).
+
 ## Proposing a new metric (term)
 
 A term is one JSON file in `terms/<modality>/`, named after the local part of its ID.

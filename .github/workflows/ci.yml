@@ -42,3 +42,7 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: python3 scripts/check_schema_versions.py "$BASE" HEAD
+      - name: Check released terms are frozen
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: python3 scripts/check_terms_frozen.py "$BASE" HEAD

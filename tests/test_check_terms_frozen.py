@@ -43,3 +43,8 @@ def test_deleting_or_renaming_a_term_fails():
     assert any("removed" in e for e in _run([("D", PATH)], base={PATH: _term()}))
     head = json.dumps({**json.loads(_term()), "TermID": "prism:stature"})
     assert any("TermID" in e for e in _run([("M", PATH)], base={PATH: _term()}, head={PATH: head}))
+
+
+def test_inherited_fields_are_the_one_list_of_check_terms():
+    # Studio imports this list through the vendored check_terms.py; a second copy here would drift.
+    assert mod.INHERITED is mod.check_terms.INHERITED_FIELDS

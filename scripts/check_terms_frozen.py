@@ -5,17 +5,28 @@ A term that exists in the base is frozen in three ways:
 - its file is never deleted (a wrong term is deprecated with ReplacedBy and replaced by a new one);
 - its TermID never changes;
 - the fields a column inherits from it never change: Units, DataType, MinValue, MaxValue, WarnMinValue,
-  WarnMaxValue, Levels (PRISM Studio: TERM_INHERITED_FIELDS in app/src/validator.py). Keep the lists equal.
+  WarnMaxValue, Levels (the one list is check_terms.INHERITED_FIELDS; PRISM Studio's validator reads it too).
 Everything else (Label, Description, Aliases, links, Status -> deprecated) may change, and new terms are free.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
+from pathlib import Path
 
-INHERITED = ("Units", "DataType", "MinValue", "MaxValue", "WarnMinValue", "WarnMaxValue", "Levels")
+
+def _sibling(name: str):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+check_terms = _sibling("check_terms")
+INHERITED = check_terms.INHERITED_FIELDS
 
 
 def _term(text: str | None) -> dict | None:
